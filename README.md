@@ -7,9 +7,12 @@ Please note that these plugins are only guaranteed to work on Left 4 Dead **2**.
 Not always the latest versions. If you have any interest with a plugin, I can make sure to upload the latest.
 
 Other projects:
-1. **Netprop Viewer** [jackzmc/netprops-viewer](https://github.com/Jackzmc/netprops-viewer) - Links: [L4D2 Netprops](https://jackz.me/netprops/l4d2/netprops) and [L4D2 Datamaps](https://jackz.me/netprops/l4d2/datamaps)
-2. **L4D2 Stats** [jackzmc/l4d2-stats-plugin](https://github.com/jackzmc/l4d2-stats-plugin)
-3. **SM Translate** [jackzmc/sm-translate](https://github.com/jackzmc/sm-translate)
+1. **Netprop Viewer** - [jackzmc/netprops-viewer](https://github.com/Jackzmc/netprops-viewer) 
+    * [L4D2 Netprops](https://jackz.me/netprops/l4d2/netprops) 
+    * [L4D2 Datamaps](https://jackz.me/netprops/l4d2/datamaps)
+2. **L4D2 Stats** - [jackzmc/l4d2-stats-plugin](https://github.com/jackzmc/l4d2-stats-plugin)
+3. **SM Translate** - [jackzmc/sm-translate](https://github.com/jackzmc/sm-translate)
+4. **SrcPanel** - [jackzmc/srcpanel](https://codeberg.org/jackzmc/srcpanel)
 
 ## Compilation
 
@@ -32,7 +35,6 @@ Otherwise the plugins folder in this repo exists which were manually compiled by
   * [l4d2_autobotcrown](#l4d2_autobotcrown) - Bots will auto crown
   * [l4d2_extraplayeritems](#l4d2_extraplayeritems) - Includes tons of utilities for 5+ games, such as 5+ player hud, extra kit / item spawning, and more
   * [l4d2_population_control](#l4d2_population_control) - Allows you to custom the type of zombies that spawn (% of clowns, mud men, etc..)
-  * [globalbans](#globalbans) - Bans synced via mysql, way lighter than the sourcebans cesspool.
   * [l4d2_rollback](#l4d2_rollback) - Abandoned and broken, but makes periodic backup of all player's items
   * [l4d2_autorestart](#l4d2_autorestart) - Restarts server if it's been on for a certain uptime or when empty with just bots.
   * [l4d2_TKStopper](#l4d2_tkstopper) - All the teamkiller and shitty-aim player punishments. Auto increasing reverse ff and teamkill detection
@@ -46,7 +48,6 @@ Otherwise the plugins folder in this repo exists which were manually compiled by
   * [sm_namespamblock](#sm_namespamblock) - Basic plugin that bans players if they change their name in rapid succession 
   * [l4d2-stats-plugin](https://github.com/jackzmc/l4d2-stats-plugin) - Custom stats recorder, see https://stats.jackz.me
   * [l4d2-ai-tweaks](#l4d2_ai_tweaks) - Very minor tweaks to survivor bots' behavior
-  * [sm_player_notes](#sm_player_notes) - Add notes to players
   * [l4d2_randomizer](#l4d2_randomizer) - Randomizes official campaigns, changing flows, adding new paths, decorations, etc.
   * [sm_translate](https://github.com/jackzmc/sm-translate) - automatic message translations
   * [sm_metrics](#sm_metrics-sm_metrics_client) - API to send metrics to [Victoria Metrics](https://docs.victoriametrics.com/victoriametrics/)
@@ -304,20 +305,6 @@ Allows you to set the chances that a common spawns as a certain uncommon. The or
 * **Commands:**
   * `sm_populations` or `sm_population_list` - Lists all the cvar values
 
-### globalbans
-This plugin will store bans in a database and read from it on connect. This allows you to easily have bans global between servers.
-It will automatically intercept any ban that calls OnBanIdentity or OnBanClient (so sm_ban will work normally)
-Note: Will not record any admins being banned.
-
-[Database File](sql/globalbans.sql)
-
-* **Convars:**
-  * `sm_globalbans_kick_type <0/1/2>`
-    * 0 = Do not kick, just notify
-    * 1 = Kick if banned (default)
-    * 2 = Kick if cannot reach database
-
-
 ### l4d2_rollback
 Plugin requirements:
 * [Left4DHooks](https://forums.alliedmods.net/showthread.php?t=321696)
@@ -365,8 +352,6 @@ During any of the above three conditions, if they deal (or attempt to deal) over
   * `l4d2_tk_ban_ff_threshold` -  How much damage does a player need to do before being instantly banned. Default 75 HP
   * `l4d2_tk_ban_join_time` -  Upto how many minutes should any new player's FF be ignored. Default is 2 Minutes
 
-
-
 ### l4d2_crescendo_control
 Plugin requirements:
 * [Left4DHooks](https://forums.alliedmods.net/showthread.php?t=321696)
@@ -374,7 +359,6 @@ Plugin requirements:
 This plugin prevents the activation of buttons ahead of the team. It will prevent players from starting crescendos (and some small other activities as a side effect) until a certain threshold of the team has reached the area.
 
 _This plugin is not perfect, sometimes it may trigger early, or not trigger at all depending on the map. Sometimes you need to as admins, move forward to allow non-admins to activate events._
-
 
 * **Cvars:**
   * `l4d2_crescendo_percent`
@@ -476,17 +460,6 @@ Simply, prevents an idle bot (that is a bot for an idle player) from healing ano
 2. The player has been idle for over **ALLOW_HEALING_MIN_IDLE_TIME** (a \#define) seconds (default is 3 minutes)
     
 Requires recompile to change.
-
-### sm_player_notes
-
-Simply lets you add notes to any player, and includes reputation summary and automatic actions (for my other plugins). When a player joins, all admins will see their notes. 
-
-[Database File](sql/sm_player_notes.sql) | [Docs for Automatic Actions](https://admin.jackz.me/docs/notes)
-
-* **Commands:**
-  * `sm_note <player> <message>` - Add notes to player, message does not need to be surrounded with quotes
-  * `sm_notedisconnected` - Shows menu of all players that have disconnected, allowing you to add a note.
-  * `sm_notes <player>` - Show the notes for player
 
 ### l4d2_randomizer
 
