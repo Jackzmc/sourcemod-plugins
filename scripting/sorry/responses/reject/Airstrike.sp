@@ -3,7 +3,7 @@
 
 int AIRSTRIKE_TARGET_BEACON_COLOR[4] = { 255, 0, 0, 255 };
 
-float INITIAL_DELAY = 5.0;
+float INITIAL_DELAY = 0.0;
 
 static char STORE_KEY[] = "AirstrikeRecv"; // Counter for number of received airstrikes
 

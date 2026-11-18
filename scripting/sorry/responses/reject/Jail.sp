@@ -103,7 +103,7 @@ int SpawnJail(const float origin[3], bool physics) {
         
         if(physics) {
             // Remove collision after its fallen over
-            CreateTimer(20.0, Timer_SetNoCollision, EntIndexToEntRef(ent));
+            CreateTimer(10.0, Timer_SetNoCollision, EntIndexToEntRef(ent));
         } else {
             // Parent entity so we can just kill the parent
             if(i == 0) parentEnt = ent;
