@@ -2,12 +2,12 @@ float targetPos[MAXPLAYERS+1][3];
 
 static char TARGET_CLIENT_KEY[] = "CHAINED_TARGET";
 
-float DURATION_SEC = 90.0; //3 min 
+float DURATION_SEC = 40.0; //3 min 
 // Max distance until pulled
 static float MAX_DIST_PULL = 36_000.0;
 static float LASER_HEIGHT = 40.0;
 // Max distance until it snaps / tp
-static float MAX_DIST_BREAK = 150_000.0;
+static float MAX_DIST_BREAK = 300_000.0;
 
 float SPEED = 245.0;
 
@@ -28,7 +28,7 @@ void Chained_OnActivate(int apologizer, int target, const char[] eventId) {
 Action Chained_OnPlayerRunCmd(int client, int& buttons, int& impulse, float vel[3], float angles[3], int& weapon, int& subtype, int& cmdnum, int& tickcount, int& seed, int mouse[2]) {
     int targetEnt;
     if(client > 0 && SorryStore[client].GetValue(TARGET_CLIENT_KEY, targetEnt)) {
-        if(!IsClientInGame(targetEnt)) {
+        if(!IsClientInGame(targetEnt) || !IsPlayerAlive(client) || !IsPlayerAlive(targetEnt)) {
             // Select new target, and wait until next cmd
             PrintToChat(client, "You have been freed");
             SorryStore[client].Remove(TARGET_CLIENT_KEY);
