@@ -18,6 +18,7 @@
 #include <jutils>
 #include <smlib>
 #include <util/fakekill>
+#include <sceneprocessor>
 #tryinclude <actions>
 
 
@@ -851,6 +852,7 @@ typedef SorryResponseHandler = function void (int apologizer, int target, const 
 typedef OnPlayerRunCmd = function Action (int client, int& buttons, int& impulse, float vel[3], float angles[3], int& weapon, int& subtype, int& cmdnum, int& tickcount, int& seed, int mouse[2]);
 typedef OnClientSayCommand = function Action (int client, const char[] command, const char[] sArgs);
 typedef OnTakeDamage = function Action (int victim, int& attacker, int& inflictor, float& damage, int& damagetype);
+typedef OnSceneStarted = function Action (int scene, int intiator, int actor, float& pitch);
 
 enum SorryResponseType {
 	Type_Reject = -1,
@@ -864,6 +866,7 @@ enum struct SorryHandlerData {
 	PrivateForward OnPlayerRunCmd;
 	PrivateForward OnClientSayCommand;
 	PrivateForward OnTakeDamage;
+	PrivateForward OnVocalize;
 }
 
 methodmap ResponseBuilder {
@@ -906,6 +909,13 @@ methodmap ResponseBuilder {
 		g_sorryResponseHandlers.SetArray(this, data, sizeof(data));
 		return this;
 	}
+
+	/** Registers a SceneProcessor's OnSceneStageChanged handler after stage becomes started for this response */
+	public ResponseBuilder OnSceneStarted(OnSceneStarted func) {
+		if(g_onVocalizeFwd == null) g_onVocalizeFwd = new PrivateForward(ET_Hook, Param_Cell, Param_Cell, Param_Cell, Param_CellByRef);
+		g_onVocalizeFwd.AddFunction(INVALID_HANDLE, func);
+		return this;
+	}
 }
 
 bool HandleResponse(sorryResponseValues id, SorryResponseType type, int activator, int target, const char[] eventId) {
@@ -935,6 +945,7 @@ void _collectForwards() {
 	g_onPlayerRunCmdForwards = new ArrayList();
 	g_onClientSayCommandForwards = new ArrayList();
 	g_onTakeDamageForwards = new ArrayList();
+	g_onVocalizeForwards = new ArrayList();
 
 	AnyMapSnapshot snapshot = g_sorryResponseHandlers.Snapshot();
 	SorryHandlerData data;
@@ -951,6 +962,9 @@ void _collectForwards() {
 		}
 		if(data.OnTakeDamage != null) {
 			g_onTakeDamageForwards.Push(data.OnTakeDamage);
+		}
+		if(data.OnVocalize != null) {
+			g_onVocalizeForwards.Push(data.OnVocalize);
 		}
 	}
 	delete snapshot;
@@ -1008,3 +1022,30 @@ public void OnClientDisconnect(int client) {
 	}
 }
 
+
+public void OnSceneStageChanged(int scene, SceneStages stage) {
+	if(g_onVocalizeFwd == null) return;
+    if(stage == SceneStage_Spawned) {
+        int actor = GetActorFromScene(scene);
+		// Don't bother handling non-player actors, not necesary
+		if(actor <= 0) return;
+        int initiator = GetSceneInitiator(scene);
+        float pitch = GetScenePitch(scene);
+
+		Call_StartForward(g_onVocalizeFwd);
+		Call_PushCell(scene);
+		Call_PushCell(initiator);
+		Call_PushCell(actor);
+		Call_PushCellRef(pitch);
+		// Stop chain if handler wants to
+		Action ret;
+		if(Call_Finish(ret) == SP_ERROR_NONE) {
+			if(ret == Plugin_Changed) {
+				SetScenePitch(scene, pitch);
+			} else if(ret != Plugin_Continue) {
+				CancelScene(scene);
+			}
+			return;
+		}
+    }
+}

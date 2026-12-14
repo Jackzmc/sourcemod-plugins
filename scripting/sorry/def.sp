@@ -72,7 +72,8 @@ enum sorryResponseValues {
 	Sorry_RejectChained = -41,
 	Sorry_RejectDanceDance = -42,
 	Sorry_AcceptDelivery = 17,
-	Sorry_RejectCage = -43
+	Sorry_RejectCage = -43,
+	Sorry_RejectPitch = -44
 }
 
 #if defined DEBUG_SORRY
@@ -87,6 +88,9 @@ AnyMap g_sorryResponseHandlers;
 ArrayList g_onPlayerRunCmdForwards;
 ArrayList g_onClientSayCommandForwards;
 ArrayList g_onTakeDamageForwards;
+ArrayList g_onVocalizeForwards;
+
+PrivateForward g_onVocalizeFwd;
 
 AnyMap clownLastHonked;
 int g_iLaserIndex;

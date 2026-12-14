@@ -29,6 +29,7 @@
 #include "reject/Chained.sp"
 #include "reject/DanceDance.sp"
 #include "reject/Jail.sp"
+#include "reject/Pitch.sp"
 
 void RegisterResponses() {
 	// ACCEPT
@@ -65,4 +66,6 @@ void RegisterResponses() {
 		.OnPlayerRunCmd(DanceDance_OnPlayerRunCmd);
 	ResponseBuilder(Sorry_RejectCage, Type_Reject, Jail_OnActivate)
 		.OnPlayerRunCmd(Jail_OnPlayerRunCmd);
+	ResponseBuilder(Sorry_RejectPitch, Type_Reject, Pitch_OnActivate)
+		.OnSceneStarted(Pitch_OnVocalize);
 }

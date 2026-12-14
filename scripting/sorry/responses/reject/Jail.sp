@@ -50,8 +50,8 @@ void Jail_OnActivate(int apologizer, int target, const char[] eventId) {
     PrecacheModel(CAGE_WALL_MODEL);
     PrecacheModel(CAGE_FLOOR_MODEL);
 
-    float targetPos[3];
-    GetClientAbsOrigin(apologizer, targetPos);
+    float targetOrigin[3];
+    GetClientAbsOrigin(apologizer, targetOrigin);
 
     // If player already in jail, switch it to physics
     int existingJail;
@@ -60,10 +60,10 @@ void Jail_OnActivate(int apologizer, int target, const char[] eventId) {
         SpawnJail(cagePosition[apologizer], true);
     }
 
-    int jail = SpawnJail(targetPos, false);
+    int jail = SpawnJail(targetOrigin, false);
 
     for(int i = 0 ; i < 3; i++)
-        cagePosition[apologizer][i] = targetPos[i];
+        cagePosition[apologizer][i] = targetOrigin[i];
 
     PrintHintText(apologizer, "You have been jailed. Spam your USE key until the number hits 0 to escape.");
 
