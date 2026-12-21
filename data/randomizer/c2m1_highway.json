@@ -1562,6 +1562,10 @@
                     {
                         "targetname": "anv_mapfixes_shoppingcart_roof",
                         "input": "kill"
+                    },
+                    {
+                        "targetname": "anv_mapfixes_commonhop_tree",
+                        "input": "kill"
                     }
                 ]
             },
