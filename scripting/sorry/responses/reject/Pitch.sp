@@ -7,11 +7,18 @@ static char STORE_KEY[] = "Pitch";
  **/
 // Use SorryStore[apologizer] to record data
 void Pitch_OnActivate(int apologizer, int target, const char[] eventId) {
-    float pitch = GetRandomFloat(0.5, 0.85);
-    float duration = GetRandomFloat(40.0, 70.0);
+    // Lower current pitch, cap at 0.5
+    float pitch;
+    SorryStore[apologizer].GetValue(STORE_KEY, pitch);
+    pitch -= GetRandomFloat(0.5, 0.85);
+    if(pitch < 0.5) pitch = 0.5;
+
+    float duration = GetRandomFloat(60.0, 200.0);
     SorryStore[apologizer].SetValue(STORE_KEY, pitch);
 
     PrintToConsoleAll("Sorry: new pitch (%.2f) for %N", pitch, apologizer);
+
+    PerformScene(apologizer, "PlayerLaugh", "", 0.0, pitch, target);
 
     CreateTimer(duration, Timer_ClearPitch, GetClientUserId(apologizer));
 }

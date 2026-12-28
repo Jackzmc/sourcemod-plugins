@@ -554,7 +554,7 @@ void HandleApologyResponse(int activator, int target, const char[] eventId, sorr
 				}
 			} else if(response == Sorry_RejectBoxDrop) {
 				// bias 1 box heavier
-				int count = GetRandomInt(30, 50);
+				int count = GetRandomInt(30, 80);
 
 				for(int i = 0; i < count; i++) {
 					int crate = SpawnPropAbovePlayer(activator, GetRandomFloat() > 0.70 ? MODEL_CRATE2 : MODEL_CRATE, 0.0);
@@ -1028,7 +1028,7 @@ public void OnSceneStageChanged(int scene, SceneStages stage) {
     if(stage == SceneStage_Spawned) {
         int actor = GetActorFromScene(scene);
 		// Don't bother handling non-player actors, not necesary
-		if(actor <= 0) return;
+		if(actor <= 0 || actor >= MaxClients) return;
         int initiator = GetSceneInitiator(scene);
         float pitch = GetScenePitch(scene);
 

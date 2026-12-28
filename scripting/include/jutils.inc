@@ -886,7 +886,7 @@ stock bool GetCursorLocation(int client, float outPos[3]) {
 	float angle[3];
 	GetClientEyePosition(client, outPos);
 	GetClientEyeAngles(client, angle);
-	TR_TraceRayFilter(outPos, angle, MASK_SOLID, RayType_Infinite, Filter_IgnorePlayer, client);
+	TR_TraceRayFilter(outPos, angle, MASK_SOLID, RayType_Infinite, Filter_IgnorePlayers, client);
 	if(TR_DidHit()) {
 		TR_GetEndPosition(outPos);
 		return true;
@@ -897,6 +897,9 @@ stock bool GetCursorLocation(int client, float outPos[3]) {
 
 bool Filter_IgnorePlayer(int entity, int mask, int data) {
 	return entity > 0 && entity != data;
+}
+bool Filter_IgnorePlayers(int entity, int mask, int data) {
+	return entity > MaxClients;
 }
 
 bool Filter_World(int entity, int mask, int data) {

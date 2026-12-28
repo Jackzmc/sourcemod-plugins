@@ -1,5 +1,4 @@
 
-#define NUM_VEHICLES 3
 
 #define MODEL_CEDA_VEHICLE "models/props_vehicles/deliveryvan_armored.mdl"
 #define MODEL_TRAIN_LOCOMOTIVE "models/props_vehicles/train_enginecar.mdl"
@@ -13,10 +12,10 @@ static char TRAIN_CARTS[NUM_TRAIN_CARTS][] = {
 };
 
 // #define KIDNAP_FORCE_ID 3
-
-float VEH_CFG[][] = {
+#define NUM_VEHICLES 4
+float VEH_CFG[NUM_VEHICLES][] = {
     // #weigh(int), dist, dura, dly, v.offset, fwd.offset
-    { 12.0,   800.0,  5.0, 0.0, 0.0, 0.0   }, // Delivery van
+    { 8.0,   800.0,  5.0, 0.0, 0.0, 0.0   }, // Delivery van
     { 5.0,    2000.0,  8.0, 5.0, 50.0, 0.0   }, // Train,
     { 1.0,    800.0,  5.0, 2.0, 50.0, -280.0  }, // Lil' Peanut Float
     { 1.0,    400.0,  5.0, 0.0, 0.0, 2.0 } // wheelchair
