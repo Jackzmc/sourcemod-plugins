@@ -395,7 +395,6 @@ void Director_CheckSpawnCounts() {
 // less during calms, making that the automatic rest periods?
 directorState Director_Think() { 
 	if(!IsEPIActive()) return DState_EPI_Inactive;
-	float time = GetGameTime();
 
 	// Calculate the new highest flow
 	int highestPlayer = L4D_GetHighestFlowSurvivor();
@@ -442,7 +441,7 @@ directorState Director_Think() {
 		// Pick a special to spawn at random. Gives every special a chance 
 
 		int special = GetURandomInt() % NUM_SPECIALS;
-		DirectorSpawn(special);
+		DirectorSpawn(view_as<specialType>(special));
 	}
 	
 

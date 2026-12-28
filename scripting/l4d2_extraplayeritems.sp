@@ -79,7 +79,7 @@ public Plugin myinfo =
 	url = "https://github.com/Jackzmc/sourcemod-plugins"
 };
 
-ConVar hExtraItemBasePercentage, hExtraSpawnBasePercentage, hAddExtraKits, hMinPlayers, hUpdateMinPlayers, hMinPlayersSaferoomDoor, hSaferoomDoorWaitSeconds, hSaferoomDoorAutoOpen, hEPIHudState, hExtraFinaleTank, cvDropDisconnectTime, hSplitTankChance, cvFFDecreaseRate, cvZDifficulty, cvEPIHudFlags, cvEPISpecialSpawning, cvEPIGamemodes, hGamemode, cvEPITankHealth, cvEPIEnabledMode;
+ConVar hExtraItemBasePercentage, hExtraSpawnBasePercentage, hMinPlayers, hUpdateMinPlayers, hMinPlayersSaferoomDoor, hSaferoomDoorWaitSeconds, hSaferoomDoorAutoOpen, hEPIHudState, hExtraFinaleTank, cvDropDisconnectTime, hSplitTankChance, cvFFDecreaseRate, cvZDifficulty, cvEPIHudFlags, cvEPISpecialSpawning, cvEPIGamemodes, hGamemode, cvEPITankHealth, cvEPIEnabledMode;
 ConVar cvEPICommonCountScale, cvEPICommonCountScaleMax;
 ConVar g_ffFactorCvar, hExtraTankThreshold;
 
@@ -263,7 +263,8 @@ bool shouldLockDoor; // If EPI was enabled on prev chapter
 
 //// Definitions completSe
 
-#include <epi/director.sp>
+#include "epi/director.sp"
+#include "epi/spawnscore.sp"
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max) {
 	if(late) g_isLateLoaded = true;
@@ -329,7 +330,6 @@ public void OnPluginStart() {
 
 	hExtraItemBasePercentage  = CreateConVar("epi_item_chance", "0.034", "The base chance (multiplied by player count) of an extra item being spawned.", FCVAR_NONE, true, 0.0, true, 1.0);
 	hExtraSpawnBasePercentage = CreateConVar("epi_spawn_chance", "0.01", "The base chance (multiplied by player count) of an extra item spawner being created.", FCVAR_NONE, true, 0.0, true, 1.0);
-	hAddExtraKits 			  = CreateConVar("epi_kitmode", "0", "Decides how extra kits should be added.\n0 -> Overwrites previous extra kits\n1 -> Adds onto previous extra kits", FCVAR_NONE, true, 0.0, true, 1.0);
 	hUpdateMinPlayers		  = CreateConVar("epi_updateminplayers", "1", "Should the plugin update abm\'s cvar min_players convar to the player count?\n 0 -> NO\n1 -> YES", FCVAR_NONE, true, 0.0, true, 1.0);
 	hMinPlayersSaferoomDoor   = CreateConVar("epi_doorunlock_percent", "0.75", "The percent of players that need to be loaded in before saferoom door is opened.\n 0 to disable", FCVAR_NONE, true, 0.0, true, 1.0);
 	hSaferoomDoorWaitSeconds  = CreateConVar("epi_doorunlock_wait", "25", "How many seconds after to unlock saferoom door. 0 to disable", FCVAR_NONE, true, 0.0);
@@ -402,6 +402,8 @@ public void OnPluginStart() {
 		RegAdminCmd("sm_epi_kits", Command_GetKitAmount, ADMFLAG_CHEATS);
 		RegConsoleCmd("sm_epi_stats", Command_DebugStats);
 		RegConsoleCmd("sm_epi_debug", Command_Debug);
+		RegConsoleCmd("sm_epi_debugspawn", Command_DebugSpawnTarget);
+		
 		// RegAdminCmd("sm_epi_val", Command_EPIValue);
 		RegAdminCmd("sm_epi_trigger", Command_Trigger, ADMFLAG_CHEATS);
 	#endif
@@ -886,6 +888,15 @@ Action Command_Debug(int client, int args) {
 	Director_PrintDebug(client);
 	return Plugin_Handled;
 }
+Action Command_DebugSpawnTarget(int client, int args) {
+	int target = FindBestSpawnTarget(client);
+	if(target > 0) {
+		ReplyToCommand(client, "Best Spawn: %N (#%d, %d)", target, GetClientUserId(target), target);
+	} else {
+		ReplyToCommand(client, "Best Spawn: - not found -");
+	}
+	return Plugin_Handled;
+}
 Action Command_DebugStats(int client, int args) {
 	if(args == 0) {
 		ReplyToCommand(client, "Player Statuses:");
@@ -1018,7 +1029,7 @@ void Event_PlayerFirstSpawn(Event event, const char[] name, bool dontBroadcast) 
 		// Is a player
 
 		// Make the (real) player invincible as well:
-		CreateTimer(1.5, Timer_RemoveInvincibility, userid);
+		CreateTimer(3.0, Timer_RemoveInvincibility, userid);
 		SDKHook(client, SDKHook_OnTakeDamage, OnInvincibleDamageTaken);
 		SDKHook(client, SDKHook_OnTakeDamageAlivePost, OnTakeDamageAlivePost);
 
@@ -1274,8 +1285,8 @@ Action Timer_SetupNewClient(Handle h, int userid) {
 	// Iterate all clients and get:
 	// a) the client with the lowest intensity
 	// b) every survivor's tier2 / tier1 / secondary weapons
-	int lowestClient = -1;
-	float lowestIntensity;
+	int lowestClient = FindBestSpawnTarget(client);
+	// float lowestIntensity;
 	char weaponName[64];
 
 	ArrayList tier2Weapons = new ArrayList(ByteCountToCells(32));
@@ -1308,14 +1319,6 @@ Action Timer_SetupNewClient(Handle h, int userid) {
 					GetEntPropString(wpn, Prop_Data, "m_strMapSetScriptName", weaponName, sizeof(weaponName));
 				}
 				secondaryWeapons.PushString(weaponName);
-			}
-
-			if (!GetEntProp(i, Prop_Send, "m_isHangingFromLedge") && !GetEntProp(client, Prop_Send, "m_isIncapacitated")) {
-				float intensity = L4D_GetPlayerIntensity(i);
-				if(intensity < lowestIntensity || lowestClient == -1) {
-					lowestIntensity = intensity;
-					lowestClient = i;
-				}
 			}
 		}
 	}
