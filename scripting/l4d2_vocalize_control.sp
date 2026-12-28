@@ -7,18 +7,111 @@
 
 #include <sourcemod>
 #include <sdktools>
+#include <sceneprocessor>
 //#include <sdkhooks>
 
-public Plugin myinfo = 
-{
+ArrayList gaggedPlayers[MAXPLAYERS];
+
+// #define WINDOW_SIZE 16
+// int WINDOW_MAX_REQUESTS = 6;
+// float WINDOW_TIME_S = 10.0;
+// enum struct VocalizeData {
+// 	float timestamps[WINDOW_SIZE];
+// 	int count;
+// 	int cursor;
+
+// 	bool Advance() {
+// 		float now = GetGameTime();
+
+// 		PrintToServer("cnt=%d cur=%d now=%f", this.count, this.cursor, now);
+
+// 		if(this.count < WINDOW_MAX_REQUESTS) {
+// 			this.timestamps[this.cursor] = now;
+// 			this.cursor = (this.cursor + 1) % WINDOW_MAX_REQUESTS;
+// 			this.count++;
+// 			return true;
+// 		}
+
+// 		if(now - this.timestamps[this.cursor] >= WINDOW_TIME_S) {
+// 			this.timestamps[this.cursor] = now;
+// 			this.cursor = (this.cursor + 1) % WINDOW_MAX_REQUESTS;
+// 			return true;
+// 		}
+// 		return false;
+// 	}
+
+// 	float NextAllowed() {
+// 		if (this.count < WINDOW_SIZE) return 0.0;
+//     	return WINDOW_TIME_S - (GetGameTime() - this.timestamps[this.cursor]);
+// 	}
+
+// 	void Reset() {
+// 		this.count = 0;
+// 		this.cursor = 0;
+// 	}
+// }
+
+// VocalizeData g_vocalizeData[MAXPLAYERS+1];
+
+ConVar cvarMaxCount;
+ConVar cvarForgiveRate;
+
+enum struct VocalizeData {
+	int index;
+	int count;
+	Handle forgiveTimer;
+
+	void Init(int i) {
+		this.index = i;
+		this.forgiveTimer = null;
+	}
+
+	bool CanVocalize() {
+		// PrintToServer("vocalize count=%d decay=%b", this.count, this.unblockTimer != null);
+		if(this.forgiveTimer != null) {
+			delete this.forgiveTimer;
+		}
+		if(this.count > cvarMaxCount.IntValue) {
+			this.forgiveTimer = CreateTimer(cvarForgiveRate.FloatValue, Timer_Forgive, this.index, TIMER_REPEAT);
+			return false;
+		}
+		// Only increment count when not blocked
+		// Otherwise user could unknowingly give themselves a long reset period
+		this.count++;
+		return true;
+	}
+
+
+	void Reset() {
+		this.count = 0;
+		if(this.forgiveTimer != null) {
+			delete this.forgiveTimer;
+		}
+	}
+}
+VocalizeData g_vocalizeData[MAXPLAYERS+1];
+Action Timer_Forgive(Handle h, int client) {
+	g_vocalizeData[client].count--;
+	if(g_vocalizeData[client].count <= 0) {
+		g_vocalizeData[client].forgiveTimer = null;
+		return Plugin_Handled;
+	}
+	return Plugin_Continue;
+}
+
+void InitVocalizeData() {
+	for(int i = 1; i < MAXPLAYERS + 1; i++) {
+		g_vocalizeData[i].Init(i);
+	}
+}
+
+public Plugin myinfo = {
 	name =  "L4D2 Vocalize Control", 
 	author = "jackzmc", 
 	description = "", 
 	version = PLUGIN_VERSION, 
 	url = ""
 };
-
-ArrayList gaggedPlayers[MAXPLAYERS];
 
 public void OnPluginStart()
 {
@@ -27,6 +120,11 @@ public void OnPluginStart()
 	{
 		SetFailState("This plugin is for L4D2 only.");	
 	}
+
+	cvarMaxCount = CreateConVar("sm_vocalize_count", "7", "Number of vocalizations", FCVAR_NONE, true, 1.0, false);
+	cvarForgiveRate = CreateConVar("sm_vocalize_forgive_rate", "4.0", "Rate that vocalizations decay", FCVAR_NONE, true, 0.1, false);
+
+	InitVocalizeData();
 
 	for(int i = 0; i < sizeof(gaggedPlayers); i++) {
         gaggedPlayers[i] = new ArrayList(MAXPLAYERS - 1);
@@ -51,6 +149,7 @@ public void Event_PlayerDisconnect(Event event, const char[] name, bool dontBroa
 				gaggedPlayers[i].Erase(index);
 			}
 		}
+		g_vocalizeData[client].Reset();
 	}
 }
 
@@ -113,6 +212,24 @@ Action SoundHook(int clients[MAXPLAYERS], int& numClients, char sample[PLATFORM_
             }
 		}
 		
+	}
+	return Plugin_Continue;
+}
+
+
+/**
+ * END GOAL: The more a user vocalizes, the quieter they get, until hard blocks
+ * CURRENT GOAL: User has max number of vocalizations in a window of time, before blocked. Potentially, per-vocalization
+ * NEW GOAL: User can vocalize upto N times, every vocalization during block reseets
+ */
+
+public Action OnVocalizeCommand(int client, const char[] vocalize, int initiator) {
+	PrintToServer("client=%d vocalize=%s init=%d", client, vocalize, initiator);
+	if(initiator == client) {
+		if(!g_vocalizeData[client].CanVocalize()) {
+			PrintToConsoleAll("[VocalizeControl] %N ratelimited (%d over, %s)", client, g_vocalizeData[client].count - cvarMaxCount.IntValue, vocalize);
+			return Plugin_Stop;
+		}
 	}
 	return Plugin_Continue;
 }
