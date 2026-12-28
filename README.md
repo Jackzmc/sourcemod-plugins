@@ -39,7 +39,7 @@ Otherwise the plugins folder in this repo exists which were manually compiled by
   * [l4d2_autorestart](#l4d2_autorestart) - Restarts server if it's been on for a certain uptime or when empty with just bots.
   * [l4d2_TKStopper](#l4d2_tkstopper) - All the teamkiller and shitty-aim player punishments. Auto increasing reverse ff and teamkill detection
   * [l4d2_crescendo_control](#l4d2_crescendo_control) - Prevents players from running far ahead and starting events, and logs button presses
-  * [l4d2_vocalize_control](#l4d2_vocalize_control) - Allows you to locally mute someone from vocalizing
+  * [l4d2_vocalize_control](#l4d2_vocalize_control) - Allows you to locally mute someone from vocalizing, and vocalization spam control
   * [l4d2_guesswho](#l4d2_guesswho) - Garry's Mod's Guess Who in l4d2, inspired by hide and seek
   * [l4d2_hideandseek](#l4d2_hideandseek) - An enhancement to the base hide and seek mutation
   * [l4d2_hats](#l4d2_hats) - Make any prop or player your personal hat.
@@ -366,11 +366,19 @@ _This plugin is not perfect, sometimes it may trigger early, or not trigger at a
 
 
 ### l4d2_vocalize_control
-A very small plugin that simply allows a player to mute another player's vocalizations only for them.
-It only blocks the actual sounds, captions still show, and any follow-up vocalizations continue to play.
+
+Simpe plugin that allows players to mute all vocalizations of another player for themselves only, and a vocalization spam prevention system.
+
+* Local vocalize gag (vgag) 
+  - Only blocks the sound, but not the vocalization, so captions and follow-up vocalizations will continue.
+* Spam prevention
+  - User is only allowed `sm_vocalize_count` vocalizations within the forgive window. The vocalization count is reduced by one every `sm_vocalize_forgive_rate` seconds.
 
 * **Commands:**
   * `sm_vgag <player(s)>` - Vocalize gag or ungags selected player(s) for the command activator only
+* **Cvars:**
+  * `sm_vocalize_count <#>` - the maximum number of vocalizations within the forgive window until hard blocked
+  * `sm_vocalize_forgive_rate <#>` - number of seconds for user vocalization count to reduce
 
 ### l4d2_sb_fix
 A fork of https://forums.alliedmods.net/showthread.php?p=2757330
