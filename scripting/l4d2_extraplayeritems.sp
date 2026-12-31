@@ -1289,6 +1289,7 @@ Action Timer_SetupNewClient(Handle h, int userid) {
 	// float lowestIntensity;
 	char weaponName[64];
 
+
 	ArrayList tier2Weapons = new ArrayList(ByteCountToCells(32));
 	ArrayList tier1Weapons = new ArrayList(ByteCountToCells(32));
 	ArrayList secondaryWeapons = new ArrayList(ByteCountToCells(32));
@@ -1342,6 +1343,7 @@ Action Timer_SetupNewClient(Handle h, int userid) {
 	}
 
 	if(lowestClient > 0) {
+		PrintToConsoleAll("Spawning on: %N (%d)", lowestClient, lowestClient);
 		// Gets the nav area of lowest client, and finds a random spot inside
 		float pos[3];
 		GetClientAbsOrigin(lowestClient, pos);

@@ -42,6 +42,8 @@ float GetSelfScore(int client) {
 	if(GetEntProp(client, Prop_Send, "m_isHangingFromLedge") || GetEntProp(client, Prop_Send, "m_isIncapacitated")) score += 1.0;
 	if(IsPlayerBoomed(client)) score += 0.5;
 	if(L4D_IsPlayerOnFire(client)) score += 1.0; 
+	// If they are firing
+	if(GetClientButtons(client) & IN_ATTACK) score += 1.0;
 
 	return score;
 }
