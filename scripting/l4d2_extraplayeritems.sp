@@ -1420,19 +1420,6 @@ Action Timer_GiveKits(Handle timer) {
 	return Plugin_Continue;	
 }
 
-int SpawnItem(const char[] itemName, float pos[3], float ang[3] = NULL_VECTOR) {
-	static char classname[32];
-	Format(classname, sizeof(classname), "weapon_%s", itemName);
-	int spawner = CreateEntityByName(classname);
-	if(spawner == -1) return -1;
-	DispatchKeyValue(spawner, "solid", "6");
-	DispatchKeyValue(spawner, "rendermode", "3");
-	DispatchKeyValue(spawner, "disableshadows", "1");
-	TeleportEntity(spawner, pos, ang, NULL_VECTOR);
-	DispatchSpawn(spawner);
-	TeleportEntity(spawner, pos, ang, NULL_VECTOR);
-	return spawner;
-}
 
 void IncreaseKits(bool inFinale) {
 	if(inFinale) {
@@ -1652,12 +1639,28 @@ int CreateWeaponSpawn(const float pos[3], const char[] classname = "", int tier 
 	DispatchKeyValueInt(entity, "spawn_without_director", 0);
 	DispatchKeyValueInt(entity, "spawnflags", 1);
 	DispatchKeyValueInt(entity, "count", 1);
+	DispatchKeyValue(entity, "targetname", "epi_item");
 	float ang[3];
 	ang[1] = GetRandomFloat(0.0, 360.0);
 	TeleportEntity(entity, pos, ang, NULL_VECTOR);
 	if(!DispatchSpawn(entity)) return -1;
 	AcceptEntityInput(entity, "EnableMotion");
 	return entity;
+}
+
+int SpawnItem(const char[] itemName, float pos[3], float ang[3] = NULL_VECTOR) {
+	static char classname[32];
+	Format(classname, sizeof(classname), "weapon_%s", itemName);
+	int spawner = CreateEntityByName(classname);
+	if(spawner == -1) return -1;
+	DispatchKeyValue(spawner, "solid", "6");
+	DispatchKeyValue(spawner, "rendermode", "3");
+	DispatchKeyValue(spawner, "disableshadows", "1");
+	DispatchKeyValue(spawner, "targetname", "epi_item");
+	TeleportEntity(spawner, pos, ang, NULL_VECTOR);
+	DispatchSpawn(spawner);
+	// TeleportEntity(spawner, pos, ang, NULL_VECTOR);
+	return spawner;
 }
 
 int CreateRandomMeleeSpawn(const float pos[3], const char[] choices = "any") {
@@ -2125,6 +2128,7 @@ void PopulateItemSpawns(int minWalls = 4) {
 	ArrayList navs = new ArrayList();
 	L4D_GetAllNavAreas(navs);
 	navs.Sort(Sort_Random, Sort_Integer);
+	
 	float pos[3];
 	float percentage = hExtraSpawnBasePercentage.FloatValue * (g_survivorCount - 4);
 	int tier;

@@ -71,9 +71,10 @@ void OnEnterSaferoom(Event event, const char[] name, bool dontBroadcast) {
         
         GetEntPropVector(g_endSaferoomDoor, Prop_Send, "m_vecOrigin", pos);
         if(!FindInsidePosition(pos, end)) {
-            PrintToServer("Bot Saferoom Door: Could not find inside position");
+            PrintToConsoleAll("Bot Saferoom Door: Could not find inside position");
             return;
         }
+        PrintToConsoleAll("Bot Saferoom Door: Attempting with %N (%d)", client, client);
         // TE_SetupBeamPoints(pos, end, g_iLaserIndex, 0, 0, 0, 10.0, 1.0, 5.0, 0, 1.0, { 255, 255, 255 , 255 }, 1);
         // TE_SendToAll();
 
@@ -110,7 +111,7 @@ Action Timer_CloseOnReached(Handle h, DataPack pack) {
     float endTime = pack.ReadFloat();
     if(GetGameTime() >= endTime) {
         L4D2_CommandABot(client, 0, BOT_CMD_RESET);
-        PrintToServer("Bot Saferoom Door: Timed out");
+        PrintToConsoleAll("Bot Saferoom Door: Timed out");
         return Plugin_Stop;
     }
     float targetPos[3], clientPos[3];
@@ -120,6 +121,7 @@ Action Timer_CloseOnReached(Handle h, DataPack pack) {
     float distance = GetVectorDistance(clientPos, targetPos, true);
     // PrintToServer("d: %f (t:%f)", distance, DIST_WAIT_CLOSE_SQUARED);
     if(distance <= DIST_WAIT_CLOSE_SQUARED) {
+        PrintToConsoleAll("Bot Saferoom Door: %N closed", client);
         AcceptEntityInput(g_endSaferoomDoor, "Close");
         L4D2_CommandABot(client, 0, BOT_CMD_RESET);
         return Plugin_Stop;

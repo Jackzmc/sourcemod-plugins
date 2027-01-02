@@ -24,7 +24,8 @@ Action Timer_FreeRevive(Handle h, DataPack pack) {
 		int temp = pack.ReadCell();
 		SetEntityHealth(victim, health);
 		L4D_SetPlayerTempHealth(victim, temp);
-		L4D_SetPlayerReviveCount(victim, reviveCount);
+		L4D_SetPlayerReviveCount(victim, reviveCount + 1);
+		L4D_SetPlayerThirdStrikeState(victim, false);
 
 		PrintToChat(victim, "Free revive!");
 	}
